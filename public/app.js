@@ -2,15 +2,29 @@ const form = document.querySelector('#box-form');
 const summary = document.querySelector('#summary-text');
 const sizeHint = document.querySelector('#size-hint');
 const price = document.querySelector('#price-text');
-const progress = form.querySelector('.selection-progress');
-const progressCount = document.querySelector('#selection-progress-count');
-const prices = {
-  'Beauty Box': [20, 30, 40],
-  'Letter Box': [20, 30, 40],
-  'Anime Box': [25, 35, 45],
-  'Potter Box': [25],
-};
-const sizes = ['10 productos', '15 productos', '20 productos'];
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const panels = Array.from(form.querySelectorAll('[data-order-step]'));
+const stepNavigation = form.querySelector('.order-steps');
+const stepButtons = Array.from(stepNavigation.querySelectorAll('button'));
+const stepStatus = form.querySelector('#order-status');
+const orderActions = form.querySelector('.order-actions');
+const previousStep = form.querySelector('[data-order-back]');
+const nextStep = form.querySelector('[data-order-next]');
+const submitOrder = form.querySelector('[type="submit"]');
+const sendHint = form.querySelector('.send-hint');
+const sizeChoices = form.querySelector('.sizes');
+const currency = new Intl.NumberFormat('es-PA', {style:'currency', currency:'USD', currencyDisplay:'narrowSymbol'});
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let currentStep = 0;
+let renderedBox;
+let advanceTimer;
+let panelAnimation;
+let arrowNavigation = false;
+
+function moneyMarkup(cents) {
+  const [whole, decimal] = (cents / 100).toFixed(2).split('.');
+  return `<span class="money" aria-label="${escapeHTML(currency.format(cents / 100))}"><span aria-hidden="true"><span class="money-symbol">$</span><span class="money-whole">${whole}</span><span class="money-cents">.${decimal}</span></span></span>`;
+}
 
 function selection() {
   const data = new FormData(form);
@@ -23,38 +37,91 @@ function selection() {
 
 function update() {
   const boxType = form.elements.box.value;
-  const isPotterBox = boxType === 'Potter Box';
-  for (const option of form.querySelectorAll('input[name="size"]')) {
-    const unavailable = isPotterBox && option.value === '20 productos';
-    if (unavailable) option.checked = false;
-    option.disabled = unavailable;
-    option.closest('label').hidden = unavailable;
+  if (renderedBox !== boxType) {
+    const oldSize = form.elements.size.value;
+    const options = boxOptions[boxType] || [{label:'10 productos',priceCents:null},{label:'15 productos',priceCents:null}];
+    sizeChoices.innerHTML = options.map(option => `<label class="${option.golden ? 'golden-choice' : ''}"><input type="radio" name="size" value="${escapeHTML(option.label)}" required${option.label === oldSize ? ' checked' : ''}><span>${option.golden ? '<small class="golden-label">✦ Golden · producto premium</small>' : ''}<strong class="option-title">${escapeHTML(option.label)}</strong>${option.golden ? '<small>Incluye 1 producto premium adicional.</small>' : '<small>Selección de productos de la caja.</small>'}<span class="option-price">${option.priceCents === null ? '<small>Consultar precio</small>' : moneyMarkup(option.priceCents)}</span></span></label>`).join('');
+    renderedBox = boxType;
   }
-  let hint = 'Elige un tipo de caja para ver las opciones de cantidad.';
-  if (isPotterBox) {
-    hint = 'Para Potter Box, elige 10 o 15 productos, o selecciona «Más opciones».';
-  } else if (boxType === 'Cajas mixtas') {
-    hint = 'Para cajas mixtas, elige una cantidad o selecciona «Más opciones» para consultar.';
-  } else if (boxType) {
-    hint = `Para ${boxType}, elige 10, 15 o 20 productos, o selecciona «Más opciones».`;
-  }
+  const hint = boxType === 'Potter Box'
+    ? 'Elige tu cantidad o hazla Golden: las opciones Golden incluyen 1 producto premium adicional.'
+      : boxType ? `Para ${boxType}, elige 10, 15 o 20 productos. También puedes consultar más opciones.` : 'Elige un tipo de caja para ver sus opciones.';
   if (sizeHint.textContent !== hint) sizeHint.textContent = hint;
   const { box, size } = selection();
-  const count = Number(Boolean(box)) + Number(Boolean(size));
-  progress.dataset.count = count;
-  progressCount.textContent = `${count} de 2`;
   summary.textContent = [box, size].filter(Boolean).join(' · ') || 'Selecciona una caja y cantidad';
-
-  const amount = prices[box]?.[sizes.indexOf(size)];
-  price.textContent = amount
-    ? `Precio de referencia: $${amount}. Sujeto a confirmación.`
-    : 'El precio y disponibilidad se confirman al consultar.';
+  const option = boxOptions[box]?.find(option => option.label === size);
+  const priceKey = `${box}:${size}:${option?.priceCents}`;
+  if (price.dataset.selection !== priceKey) {
+    price.innerHTML = option?.priceCents != null
+      ? `<span class="summary-price-label">Precio de referencia</span>${moneyMarkup(option.priceCents)}`
+      : '<span class="summary-price-note">El precio y disponibilidad se confirman al consultar.</span>';
+    price.dataset.selection = priceKey;
+    const amount = price.querySelector('.money');
+    if (amount && !motionPreference.matches && amount.animate) amount.animate([{opacity:.5,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  stepButtons.forEach((button,index) => {
+    button.disabled = index === 1 ? !box : index === 2 ? !box || !size : false;
+    button.setAttribute('aria-current', index === currentStep ? 'step' : 'false');
+  });
+  nextStep.disabled = currentStep === 0 ? !box : !size;
 }
 
-progress.hidden = false;
+function showStep(index, {focus = true} = {}) {
+  clearTimeout(advanceTimer);
+  if (index > 0 && !selection().box) index = 0;
+  if (index > 1 && !selection().size) index = 1;
+  currentStep = index;
+  panelAnimation?.cancel();
+  panels.forEach((panel,i) => { panel.hidden = i !== index; });
+  previousStep.hidden = index === 0;
+  nextStep.hidden = index === 2;
+  submitOrder.hidden = index !== 2;
+  sendHint.hidden = index !== 2;
+  update();
+  const panel = panels[index];
+  stepStatus.textContent = `Paso ${index+1} de 3: ${panel.querySelector('legend').textContent.replace(/^\s*0\d\s*/, '').trim()}`;
+  if (focus) {
+    panel.querySelector('legend').focus({preventScroll:true});
+    const top = form.getBoundingClientRect().top;
+    if (top < 12 || top > 40) form.scrollIntoView({block:'start',behavior:motionPreference.matches ? 'instant' : 'smooth'});
+    if (!motionPreference.matches && panel.animate) panelAnimation = panel.animate([{opacity:.4,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+}
+
+stepNavigation.hidden = false;
+orderActions.hidden = false;
+form.classList.add('is-guided');
 update();
+showStep(0,{focus:false});
 form.addEventListener('change', update);
 window.addEventListener('pageshow', update);
+form.addEventListener('keydown', event => {
+  arrowNavigation = event.key.startsWith('Arrow');
+  if (event.key === 'Enter' && event.target.matches('input[type="radio"]')) {
+    event.preventDefault();
+    event.target.click();
+  }
+});
+form.addEventListener('keyup', () => { arrowNavigation = false; });
+form.addEventListener('click', event => {
+  const radio = event.target.closest('input[type="radio"]');
+  if (!radio || !radio.checked || arrowNavigation) return;
+  update();
+  clearTimeout(advanceTimer);
+  const next = radio.name === 'box' ? 1 : 2;
+  advanceTimer = setTimeout(() => { if (radio.checked) showStep(next); }, motionPreference.matches ? 0 : 160);
+});
+previousStep.addEventListener('click', () => showStep(currentStep-1));
+nextStep.addEventListener('click', () => showStep(currentStep+1));
+stepButtons.forEach((button,index) => button.addEventListener('click', () => showStep(index)));
+form.addEventListener('invalid', event => {
+  const index = panels.findIndex(panel => panel.contains(event.target));
+  if (index >= 0 && index !== currentStep) {
+    event.preventDefault();
+    showStep(index);
+    event.target.focus({preventScroll:true});
+  }
+}, true);
 
 for (const link of document.querySelectorAll('[data-box]')) {
   link.addEventListener('click', (event) => {
@@ -63,7 +130,9 @@ for (const link of document.querySelectorAll('[data-box]')) {
     if (!box) return;
     box.checked = true;
     update();
-    box.focus({ preventScroll: true });
+    event.preventDefault();
+    if (location.hash !== '#elige') history.pushState(null,'','#elige');
+    showStep(1);
   });
 }
 
@@ -71,16 +140,20 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
   const { box, size, idea } = selection();
+  if (currentStep !== 2) { showStep(2); return; }
+  const option = boxOptions[box]?.find(option => option.label === size);
   const lines = [
     'Hola, quisiera consultar sobre una caja de KatheKaths.',
     `Caja: ${box}`,
-    size === 'Más opciones' ? 'Quisiera conocer más opciones para esta caja.' : `Cantidad: ${size}`,
+    size === 'Más opciones' ? 'Quisiera conocer más opciones para esta caja.' : `Opción: ${size}`,
   ];
+  if (option?.golden) lines.push('Incluye 1 producto Golden (premium) adicional.');
+  if (option?.priceCents != null) lines.push(`Precio de referencia: ${currency.format(option.priceCents / 100)}.`);
+  else lines.push('Quisiera confirmar el precio de esta opción.');
   if (idea) lines.push(`Mi idea: ${idea}`);
   window.location.href = `https://wa.me/50766344468?text=${encodeURIComponent(lines.join('\n'))}`;
 });
 
-const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 if ('IntersectionObserver' in window && !motionPreference.matches) {
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
