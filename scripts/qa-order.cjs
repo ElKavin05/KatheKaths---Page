@@ -36,6 +36,7 @@ const server = http.createServer((req,res) => {
       await page.screenshot({path:path.join(output,`holiday-${width}.png`)});
       await page.locator('#burbujas').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
       await page.screenshot({path:path.join(output,`bubbles-explanation-${width}.png`)});
+      await page.locator('.bubble-art img').first().evaluate(img=>img.decode());
       await page.locator('.bubble-art').first().click();
       await page.locator('.review-dialog[open]').waitFor();
       await page.locator('.review-full').evaluate(img=>img.decode());

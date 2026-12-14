@@ -210,7 +210,10 @@ document.addEventListener('click', (event) => {
 
   event.preventDefault();
   reviewDialog.querySelector('#review-dialog-title').textContent = link.dataset.title || 'Comentario de Instagram';
-  fullReview.alt = link.querySelector('img').alt;
+  const thumbnail = link.querySelector('img');
+  fullReview.alt = thumbnail.alt;
+  fullReview.width = thumbnail.naturalWidth || Number(thumbnail.getAttribute('width')) || 1080;
+  fullReview.height = thumbnail.naturalHeight || Number(thumbnail.getAttribute('height')) || 810;
   fullReview.src = link.href;
   reviewDialog.showModal();
 });
