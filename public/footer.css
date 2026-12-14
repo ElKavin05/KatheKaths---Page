@@ -1,0 +1,15 @@
+footer.footer-premium{display:grid;grid-template-columns:minmax(200px,.7fr) minmax(0,1.7fr);gap:30px 40px;align-items:center;border-top:1px solid var(--line);padding-top:42px;background:#f2eee3}
+.footer-premium .footer-identity{display:block}.footer-identity p{font-size:11px;color:#626052;line-height:1.7;margin:12px 0 0}
+.footer-channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.footer-channel{display:flex;align-items:center;gap:12px;min-height:88px;padding:17px 14px;border:1px solid #c9c3b2;border-radius:12px;background:#fbf9f2;text-decoration:none;transition:transform .2s ease,border-color .2s ease,background .2s ease;color:var(--green)}
+.footer-channel:hover{transform:translateY(-2px);border-color:#9b8044;background:#fffdf7}.footer-channel:focus-visible{outline:3px solid #9b8044;outline-offset:4px}
+.channel-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #d8cdb4;background:#f3eddf;border-radius:50%;color:#806731}
+.channel-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.channel-instagram .channel-icon{background:#eee8f0;border-color:#d6c9dc;color:var(--violet)}
+.channel-whatsapp .channel-icon{background:#e8eee6;border-color:#c9d6c6;color:var(--green)}
+.channel-copy{display:block;min-width:0}.channel-copy strong{display:block;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:-.01em}.footer-premium .channel-copy small{display:block;width:auto;margin-top:4px;font-size:10px;line-height:1.5;color:#626052;overflow-wrap:anywhere}
+.channel-arrow{font-size:15px;color:#927a4a;align-self:flex-start;margin-left:auto;line-height:1.5}
+.footer-premium>.footer-disclaimer{grid-column:1/-1;width:100%;border-top:1px solid #d8d1c2;padding-top:20px;font-size:10px;color:#716c60;line-height:1.7}
+@media(max-width:1100px){footer.footer-premium{grid-template-columns:1fr}.footer-channels{width:100%}.footer-channel{min-height:84px}}
+@media(max-width:600px){.footer-channels{grid-template-columns:1fr;gap:10px}.footer-channel{padding:15px 18px;min-height:78px}.channel-copy strong{font-size:13px}.footer-premium .channel-copy small{font-size:11px}.channel-arrow{align-self:center}.channel-icon{width:40px;height:40px;flex-basis:40px}footer.footer-premium{gap:25px;padding-top:34px}.footer-identity p{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.footer-channel{transition:none}.footer-channel:hover{transform:none}}
