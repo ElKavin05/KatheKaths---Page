@@ -1,14 +1,18 @@
 # KatheKaths · propuesta
 
+Dinámica incorporada el 14/12/2026: la cantidad elegida corresponde a **burbujas sorpresa**. Cada burbuja puede esconder uno o más productos y un comodín puede sumar 1 o 2 burbujas. Los Golden indicados son productos premium incluidos, independientes de los comodines. Se conservan los precios .99 y los Golden confirmados. Cajas mixtas sigue por consulta.
+
+La nueva sección `#burbujas` explica el proceso y presenta cuatro infografías originales con la identidad de KatheKaths, disponibles para ampliar y consultar en texto sin JavaScript. Archivos en `public/assets/dinamica/`; procedencia y reglas en [Guía de burbujas](docs/GUIA-BURBUJAS.md), prompts exactos en `docs/DINAMICA-IMAGENES.json`. Generadas con la herramienta integrada de imágenes, no fotos de productos reales. El selector, resumen y WhatsApp usan la misma unidad de burbujas. `node scripts/build-bubble-section.cjs` regenera el contenido HTML a partir de los datos de opciones; ante cambios de precios también deben revisarse las infografías.
+
 Opciones Golden ampliadas el 14/12/2026 por indicación de Kevin:
 
-| Caja | Opción de 15 productos | Opción de 20 productos |
+| Caja | Opción de 15 burbujas | Opción de 20 burbujas |
 | --- | --- | --- |
 | Beauty Box | 15 + 1 Golden · $29.99 | 20 + 2 Golden · $39.99 |
 | Letter Box | 15 + 1 Golden · $29.99 | 20 + 2 Golden · $39.99 |
 | Anime Box | 15 + 1 Golden · $34.99 | 20 + 1 Golden · $44.99 |
 
-Las opciones de 10 productos y Potter Box conservan sus importes e inclusiones. Todas las opciones premium usan el mismo borde y etiqueta Golden de Potter, con cantidad y texto singular/plural correctos. `golden` en `public/box-options.js` expresa un número (1 o 2), utilizado en la ficha y en WhatsApp. El resumen y el mensaje conservan caja, opción, cantidad Golden y precio. La prueba de navegador verifica las seis nuevas opciones y sus mensajes sin enviarlos.
+Las opciones de 10 burbujas y Potter Box conservan sus importes e inclusiones. Todas las opciones premium usan el mismo borde y etiqueta Golden de Potter, con cantidad y texto singular/plural correctos. `golden` en `public/box-options.js` expresa un número (1 o 2), utilizado en la ficha y en WhatsApp. El resumen y el mensaje conservan caja, opción, cantidad Golden y precio. La prueba de navegador verifica las seis nuevas opciones y sus mensajes sin enviarlos.
 
 Revisión de la barra del 14/12/2026: Kevin confirmó que tipografía y mayúsculas aplican **solo a la barra de ofertas**. Fondo rojo, título sans serif más marcado, dos estrellas en extremos opuestos, fecha enmarcada y cuatro bloques con las etiquetas completas DÍAS, HORAS, MINUTOS y SEGUNDOS. Conserva el cierre confirmado del 25/12/2026 a las 23:59 de Panamá.
 

@@ -43,8 +43,8 @@ function update() {
     sizeChoices.innerHTML = options.map(option => `<label class="${option.golden ? 'golden-choice' : ''}"><input type="radio" name="size" value="${escapeHTML(option.label)}" required${option.label === oldSize ? ' checked' : ''}><span>${option.golden ? `<small class="golden-label">✦ Golden · ${option.golden > 1 ? 'productos premium' : 'producto premium'}</small>` : ''}<strong class="option-title">${escapeHTML(option.label)}</strong>${option.golden ? `<small>Incluye ${option.golden} producto${option.golden > 1 ? 's' : ''} premium adicional${option.golden > 1 ? 'es' : ''}.</small>` : '<small>Selección de productos de la caja.</small>'}<span class="option-price">${option.priceCents === null ? '<small>Consultar precio</small>' : moneyMarkup(option.priceCents)}</span></span></label>`).join('');
     renderedBox = boxType;
   }
-  const hint = boxOptions[boxType]?.some(option => option.golden)
-    ? 'Elige tu cantidad y revisa cuántos productos Golden (premium) adicionales incluye cada opción.'
+  const hint = boxOptions[boxType]?.some(option => option.bubbles)
+    ? 'Elige cuántas burbujas sorpresa quieres abrir. Los Golden indicados ya están incluidos; los comodines pueden sumar burbujas.'
       : boxType ? `Para ${boxType}, elige 10, 15 o 20 productos. También puedes consultar más opciones.` : 'Elige un tipo de caja para ver sus opciones.';
   if (sizeHint.textContent !== hint) sizeHint.textContent = hint;
   const { box, size } = selection();
@@ -148,6 +148,7 @@ form.addEventListener('submit', (event) => {
     size === 'Más opciones' ? 'Quisiera conocer más opciones para esta caja.' : `Opción: ${size}`,
   ];
   if (option?.golden) lines.push(`Incluye ${option.golden} producto${option.golden > 1 ? 's' : ''} Golden (premium) adicional${option.golden > 1 ? 'es' : ''}.`);
+  if (option?.bubbles) lines.push(`Dinámica: ${option.bubbles} burbujas sorpresa. Cada burbuja puede esconder uno o más productos. Un comodín puede sumar 1 o 2 burbujas; los extras dependen del resultado de la dinámica.`);
   if (option?.priceCents != null) lines.push(`Precio de referencia: ${currency.format(option.priceCents / 100)}.`);
   else lines.push('Quisiera confirmar el precio de esta opción.');
   if (idea) lines.push(`Mi idea: ${idea}`);
@@ -202,12 +203,13 @@ reviewControls.addEventListener('click', (event) => {
 
 const reviewDialog = document.querySelector('.review-dialog');
 const fullReview = reviewDialog.querySelector('.review-full');
-reviewTrack.addEventListener('click', (event) => {
-  const link = event.target.closest('.review-image');
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('.review-image,.bubble-art');
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (typeof reviewDialog.showModal !== 'function') return;
 
   event.preventDefault();
+  reviewDialog.querySelector('#review-dialog-title').textContent = link.dataset.title || 'Comentario de Instagram';
   fullReview.alt = link.querySelector('img').alt;
   fullReview.src = link.href;
   reviewDialog.showModal();
