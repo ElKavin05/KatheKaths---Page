@@ -62,19 +62,19 @@ const server = http.createServer((req,res) => {
       assert.equal(await page.locator('#idea').inputValue(),'Para un cumpleaños, en tonos violeta.');
       await form.locator('.order-steps button').first().click(); await step(0);
       await box('Beauty Box').check(); await step(1);
-      assert.equal(await form.locator('.golden-choice').count(),0);
-      assert.equal(await form.locator('input[value="20 productos"]').count(),1);
-      assert.equal(await form.locator('input[name=size]:checked').count(),0,'Golden cannot leak to another box');
+      assert.equal(await form.locator('.golden-choice').count(),2);
+      assert.equal(await size('20 productos + 2 Golden').count(),1);
+      assert.equal(await form.locator('input[name=size]:checked').count(),0,'An unavailable Potter option must not leak into Beauty');
       await size('10 productos').check(); await step(2);
       assert.equal(await form.locator('#price-text .money').getAttribute('aria-label'),'$19.99');
       await settle('#order-idea');
       await page.screenshot({path:path.join(output,`summary-${width}.png`)});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page overflow at '+width);
       await form.locator('.order-steps button').first().click(); await step(0);
-      await box('Anime Box').check(); await step(1); await size('15 productos').check(); await step(2);
+      await box('Anime Box').check(); await step(1); await size('15 productos + 1 Golden').check(); await step(2);
       assert.equal(await form.locator('#price-text .money').getAttribute('aria-label'),'$34.99');
       await form.locator('.order-steps button').first().click(); await step(0);
-      await box('Potter Box').check(); await step(1); await size('15 productos + 1 Golden').check(); await step(2);
+      await box('Potter Box').check(); await step(1); await size('15 productos + 1 Golden').click(); await step(2);
       let requested;
       await page.route('https://wa.me/**',async route => {requested=route.request().url();await route.fulfill({contentType:'text/html',body:'Consulta capturada para prueba; no se envió ningún mensaje.'});});
       await form.locator('[type=submit]').click(); await page.waitForURL('https://wa.me/**');
@@ -82,8 +82,43 @@ const server = http.createServer((req,res) => {
       assert.equal(url.pathname,'/50766344468');
       for (const token of ['Potter Box','15 productos + 1 Golden','premium','$44.99','cumpleaños']) assert.ok(text.includes(token),token);
       assert.ok(!text.includes('$45')&&!text.includes('20 productos'));
-      await page.close(); console.log(JSON.stringify({width,autoAdvance:'1 → 2 → 3',golden:'Potter only',back:'selection and idea preserved',whatsapp:'captured without sending',overflow:false}));
+      await page.close(); console.log(JSON.stringify({width,autoAdvance:'1 → 2 → 3',golden:'correct box options',back:'selection and idea preserved',whatsapp:'captured without sending',overflow:false}));
     }
+    const goldenCases = [
+      ['Beauty Box','15 productos + 1 Golden',1,'$29.99'],
+      ['Beauty Box','20 productos + 2 Golden',2,'$39.99'],
+      ['Letter Box','15 productos + 1 Golden',1,'$29.99'],
+      ['Letter Box','20 productos + 2 Golden',2,'$39.99'],
+      ['Anime Box','15 productos + 1 Golden',1,'$34.99'],
+      ['Anime Box','20 productos + 1 Golden',1,'$44.99'],
+    ];
+    for(const [boxName,label,count,expectedPrice] of goldenCases) {
+      const p=await browser.newPage({viewport:{width:390,height:900}});p.on('pageerror',e=>errors.push(e.message));
+      await p.goto(base,{waitUntil:'domcontentloaded'});
+      await p.locator(`input[name=box][value="${boxName}"]`).check();
+      await p.waitForFunction(()=>!document.querySelector('#order-size').hidden);
+      const option=p.locator(`label:has(input[name=size][value="${label}"])`);
+      assert.ok((await option.getAttribute('class')).includes('golden-choice'));
+      assert.equal(await option.locator('.golden-label').count(),1);
+      assert.ok((await option.innerText()).includes(`Incluye ${count} producto`));
+      assert.equal(await option.locator('.money').getAttribute('aria-label'),expectedPrice);
+      if(count===2 || boxName==='Anime Box') {
+        await p.locator('#elige').evaluate(async el=>{await Promise.all(el.getAnimations({subtree:true}).filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));});
+        await p.locator('#box-form').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+        await p.screenshot({path:path.join(output,`golden-${boxName.split(' ')[0].toLowerCase()}-${count}.png`)});
+      }
+      await option.locator('input').check();await p.waitForFunction(()=>!document.querySelector('#order-idea').hidden);
+      assert.ok((await p.locator('#summary-text').innerText()).includes(label));
+      let sentURL;
+      await p.route('https://wa.me/**',async route=>{sentURL=route.request().url();await route.fulfill({contentType:'text/html',body:'Prueba sin envío.'});});
+      await p.locator('#box-form [type=submit]').click();await p.waitForURL('https://wa.me/**');
+      const url=new URL(sentURL),message=url.searchParams.get('text');
+      assert.equal(url.pathname,'/50766344468');
+      for(const text of [boxName,label,expectedPrice,`Incluye ${count} producto${count>1?'s':''} Golden (premium) adicional${count>1?'es':''}.`]) assert.ok(message.includes(text),text);
+      if(count===2)assert.ok(!message.includes('Incluye 1 producto Golden'));
+      await p.close();
+    }
+    console.log(JSON.stringify({newGoldenOptions:6,labels:'same styling as Potter',goldenCounts:'1 and 2 verified in WhatsApp',messagesSent:0}));
     const reduced = await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:900}});
     reduced.on('pageerror',error=>errors.push(error.message));
     await reduced.goto(base,{waitUntil:'networkidle'});

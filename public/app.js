@@ -40,11 +40,11 @@ function update() {
   if (renderedBox !== boxType) {
     const oldSize = form.elements.size.value;
     const options = boxOptions[boxType] || [{label:'10 productos',priceCents:null},{label:'15 productos',priceCents:null}];
-    sizeChoices.innerHTML = options.map(option => `<label class="${option.golden ? 'golden-choice' : ''}"><input type="radio" name="size" value="${escapeHTML(option.label)}" required${option.label === oldSize ? ' checked' : ''}><span>${option.golden ? '<small class="golden-label">✦ Golden · producto premium</small>' : ''}<strong class="option-title">${escapeHTML(option.label)}</strong>${option.golden ? '<small>Incluye 1 producto premium adicional.</small>' : '<small>Selección de productos de la caja.</small>'}<span class="option-price">${option.priceCents === null ? '<small>Consultar precio</small>' : moneyMarkup(option.priceCents)}</span></span></label>`).join('');
+    sizeChoices.innerHTML = options.map(option => `<label class="${option.golden ? 'golden-choice' : ''}"><input type="radio" name="size" value="${escapeHTML(option.label)}" required${option.label === oldSize ? ' checked' : ''}><span>${option.golden ? `<small class="golden-label">✦ Golden · ${option.golden > 1 ? 'productos premium' : 'producto premium'}</small>` : ''}<strong class="option-title">${escapeHTML(option.label)}</strong>${option.golden ? `<small>Incluye ${option.golden} producto${option.golden > 1 ? 's' : ''} premium adicional${option.golden > 1 ? 'es' : ''}.</small>` : '<small>Selección de productos de la caja.</small>'}<span class="option-price">${option.priceCents === null ? '<small>Consultar precio</small>' : moneyMarkup(option.priceCents)}</span></span></label>`).join('');
     renderedBox = boxType;
   }
-  const hint = boxType === 'Potter Box'
-    ? 'Elige tu cantidad o hazla Golden: las opciones Golden incluyen 1 producto premium adicional.'
+  const hint = boxOptions[boxType]?.some(option => option.golden)
+    ? 'Elige tu cantidad y revisa cuántos productos Golden (premium) adicionales incluye cada opción.'
       : boxType ? `Para ${boxType}, elige 10, 15 o 20 productos. También puedes consultar más opciones.` : 'Elige un tipo de caja para ver sus opciones.';
   if (sizeHint.textContent !== hint) sizeHint.textContent = hint;
   const { box, size } = selection();
@@ -147,7 +147,7 @@ form.addEventListener('submit', (event) => {
     `Caja: ${box}`,
     size === 'Más opciones' ? 'Quisiera conocer más opciones para esta caja.' : `Opción: ${size}`,
   ];
-  if (option?.golden) lines.push('Incluye 1 producto Golden (premium) adicional.');
+  if (option?.golden) lines.push(`Incluye ${option.golden} producto${option.golden > 1 ? 's' : ''} Golden (premium) adicional${option.golden > 1 ? 'es' : ''}.`);
   if (option?.priceCents != null) lines.push(`Precio de referencia: ${currency.format(option.priceCents / 100)}.`);
   else lines.push('Quisiera confirmar el precio de esta opción.');
   if (idea) lines.push(`Mi idea: ${idea}`);

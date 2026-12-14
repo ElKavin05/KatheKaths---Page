@@ -1,5 +1,15 @@
 # KatheKaths · propuesta
 
+Opciones Golden ampliadas el 14/12/2026 por indicación de Kevin:
+
+| Caja | Opción de 15 productos | Opción de 20 productos |
+| --- | --- | --- |
+| Beauty Box | 15 + 1 Golden · $29.99 | 20 + 2 Golden · $39.99 |
+| Letter Box | 15 + 1 Golden · $29.99 | 20 + 2 Golden · $39.99 |
+| Anime Box | 15 + 1 Golden · $34.99 | 20 + 1 Golden · $44.99 |
+
+Las opciones de 10 productos y Potter Box conservan sus importes e inclusiones. Todas las opciones premium usan el mismo borde y etiqueta Golden de Potter, con cantidad y texto singular/plural correctos. `golden` en `public/box-options.js` expresa un número (1 o 2), utilizado en la ficha y en WhatsApp. El resumen y el mensaje conservan caja, opción, cantidad Golden y precio. La prueba de navegador verifica las seis nuevas opciones y sus mensajes sin enviarlos.
+
 Revisión de la barra del 14/12/2026: Kevin confirmó que tipografía y mayúsculas aplican **solo a la barra de ofertas**. Fondo rojo, título sans serif más marcado, dos estrellas en extremos opuestos, fecha enmarcada y cuatro bloques con las etiquetas completas DÍAS, HORAS, MINUTOS y SEGUNDOS. Conserva el cierre confirmado del 25/12/2026 a las 23:59 de Panamá.
 
 Actualización del 14/12/2026: etiquetas de precio más compactas, conservando verde, contorno e importes. Nieve decorativa en toda la ventana, sin bloquear la interacción y desactivada al reducir movimiento. Barra de «Ofertas de fin de año» con «Stock limitado» en rojo y cuenta regresiva hasta el **25 de diciembre de 2026 a las 11:59 p. m. de Panamá**, fecha confirmada por Kevin. `public/seasonal.js` centraliza la fecha en el atributo `data-deadline` de la barra; `public/seasonal.css` contiene estos ajustes. Es un plazo de campaña, no un contador de inventario. No se agregan porcentajes de descuento ni se inventan cantidades. Al terminar, desaparecen el contador y el aviso de stock, y la barra indica que la campaña finalizó. No reinicia al recargar.
