@@ -20,6 +20,12 @@ const server = http.createServer((req,res) => {
       await page.goto(base,{waitUntil:'networkidle'});
       assert.equal(await page.locator('.holiday-offer').getAttribute('data-deadline'),'2026-12-25T23:59:00-05:00');
       assert.equal(await page.locator('.holiday-countdown').isVisible(),true);
+      assert.deepEqual(await page.locator('.countdown-unit small').allTextContents(),['DÍAS','HORAS','MINUTOS','SEGUNDOS']);
+      assert.equal(await page.locator('.holiday-title').evaluate(el=>getComputedStyle(el).fontFamily.includes('Arial')),true);
+      assert.equal(await page.locator('.holiday-offer').evaluate(el=>getComputedStyle(el).textTransform),'uppercase');
+      assert.ok(await page.locator('.holiday-time').evaluate(el=>parseFloat(getComputedStyle(el).borderTopWidth)>0));
+      const stars=await page.locator('.holiday-offer > .holiday-spark').evaluateAll(els=>els.map(el=>({x:el.getBoundingClientRect().x,width:el.getBoundingClientRect().width})));
+      assert.equal(stars.length,2);assert.ok(stars[0].x<width*.12 && stars[1].x>width*.85);
       assert.equal(await page.locator('.snow-flake').count(),30);
       assert.equal(await page.locator('.snowfall').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
       const badge=await page.locator('.starting-price .money').last().evaluate(el=>{const s=getComputedStyle(el);return {font:parseFloat(s.fontSize),color:s.color,border:s.borderTopColor,bg:s.backgroundColor};});
@@ -96,7 +102,7 @@ const server = http.createServer((req,res) => {
     await expiry.clock.runFor(3000);
     assert.equal(await expiry.locator('.holiday-countdown').isVisible(),false);
     assert.equal(await expiry.locator('.holiday-stock').isVisible(),false);
-    assert.ok((await expiry.locator('.holiday-title').innerText()).includes('ha finalizado'));
+    assert.ok((await expiry.locator('.holiday-title').innerText()).toLowerCase().includes('ha finalizado'));
     await expiry.reload({waitUntil:'domcontentloaded'});
     assert.equal(await expiry.locator('.holiday-countdown').isVisible(),false,'Expired campaign must not restart on reload');
     await expiry.close();

@@ -1,5 +1,7 @@
 # KatheKaths · propuesta
 
+Revisión de la barra del 14/12/2026: Kevin confirmó que tipografía y mayúsculas aplican **solo a la barra de ofertas**. Fondo rojo, título sans serif más marcado, dos estrellas en extremos opuestos, fecha enmarcada y cuatro bloques con las etiquetas completas DÍAS, HORAS, MINUTOS y SEGUNDOS. Conserva el cierre confirmado del 25/12/2026 a las 23:59 de Panamá.
+
 Actualización del 14/12/2026: etiquetas de precio más compactas, conservando verde, contorno e importes. Nieve decorativa en toda la ventana, sin bloquear la interacción y desactivada al reducir movimiento. Barra de «Ofertas de fin de año» con «Stock limitado» en rojo y cuenta regresiva hasta el **25 de diciembre de 2026 a las 11:59 p. m. de Panamá**, fecha confirmada por Kevin. `public/seasonal.js` centraliza la fecha en el atributo `data-deadline` de la barra; `public/seasonal.css` contiene estos ajustes. Es un plazo de campaña, no un contador de inventario. No se agregan porcentajes de descuento ni se inventan cantidades. Al terminar, desaparecen el contador y el aviso de stock, y la barra indica que la campaña finalizó. No reinicia al recargar.
 
 La prueba `scripts/qa-order.cjs` incluye nieve sin bloqueo, precios compactos con colores conservados, fin y recarga del contador mediante reloj simulado, además de los recorridos de pedido. En este equipo puede usarse `PLAYWRIGHT_PATH` para apuntar a la instalación disponible de Playwright.
