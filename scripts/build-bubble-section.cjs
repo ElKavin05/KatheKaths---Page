@@ -9,7 +9,7 @@ const cards=guides.map(([name,slug])=>`<figure class="bubble-guide" data-guide="
   <figcaption><h3>${name}</h3><details class="bubble-options"><summary>Ver opciones en texto</summary><ul>${options[name].filter(o=>o.bubbles).map(o=>`<li><span>${escape(o.label)}</span><strong>$${(o.priceCents/100).toFixed(2)}</strong></li>`).join('')}</ul></details><a class="box-shortcut" data-box="${name}" href="#elige">Elegir ${name} <span aria-hidden="true">↗</span></a></figcaption>
 </figure>`).join('\n');
 const section=`<!-- bubble-guide:start -->
-<section class="section bubble-section" id="burbujas" aria-labelledby="bubble-heading">
+<section class="section bubble-section" id="burbujas" aria-labelledby="bubble-heading" hidden>
   <div class="section-heading"><div><p class="eyebrow">LA DINÁMICA DE TU SORPRESA</p><h2 id="bubble-heading">Una burbuja.<br><em>La sorpresa está dentro.</em></h2></div><p>No eliges productos concretos: eliges burbujas sorpresa. Cada una puede esconder uno o más productos. Y un comodín puede hacer que la sorpresa siga creciendo.</p></div>
   <div class="bubble-explanation">
     <article><span class="step-number">01</span><h3>Elige tus burbujas.</h3><p>Cada Box tiene sus opciones de 10, 15 o 20 burbujas. Potter Box tiene opciones de 10 y 15. Elige la que más te guste.</p></article>
